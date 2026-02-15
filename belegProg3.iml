@@ -14,5 +14,6 @@
     <orderEntry type="module" module-name="IO" />
     <orderEntry type="module" module-name="Net" />
     <orderEntry type="module" module-name="Sim" />
+    <orderEntry type="library" scope="TEST" name="mockito.core" level="project" />
   </component>
 </module>

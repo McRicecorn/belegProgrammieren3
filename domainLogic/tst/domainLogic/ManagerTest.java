@@ -1,17 +1,17 @@
 package domainLogic;
 
 import contract.Tag;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static contract.Tag.*;
 import static org.junit.jupiter.api.Assertions.*;
 class ManagerTest {
+
+
     //CRUD - CREATE - Paths
     //Create Producer
     @Test
@@ -561,7 +561,22 @@ class ManagerTest {
         assertEquals(1,count);
 
     }
+    @Test
+    void getAudios_notChangable_clear() {
+        Manager manager = new Manager();
+        manager.createProducer("Jessie");
 
+        manager.einfuegenAudio(
+                EnumSet.of(Tag.Music),
+                1000L,
+                manager.producers.get(0),
+                new BigDecimal("1.00"),
+                44100
+        );
+
+        List<ImplAudio> list = manager.getAudios();
+        assertThrows(UnsupportedOperationException.class, list::clear);
+    }
 
     @Test
     void getProducerMediaCount_oneProducerOneAudio_returnsOne() {
@@ -683,6 +698,9 @@ class ManagerTest {
         assertEquals(count+1,after);
 
     }
+
+
+
 
 
 

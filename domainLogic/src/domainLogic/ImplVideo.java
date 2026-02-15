@@ -25,9 +25,7 @@ public class ImplVideo implements Video {
     //Video
     private int Resolution;
 
-    public void setAddress(String address) {
-        this.Address = address;
-    }
+
 
     public ImplVideo(String address, Collection<Tag> tags, int accessCount, long size, Uploader uploader, BigDecimal cost, int resolution) {
         this.Address = address;

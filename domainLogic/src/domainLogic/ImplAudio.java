@@ -26,9 +26,7 @@ public class ImplAudio implements Audio {
     private int samplingRate;
 
 
-    public void setAddress(String address) {
-        this.Address = address;
-    }
+
 
 
 

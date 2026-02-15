@@ -3,23 +3,52 @@ package domainLogic;
 import contract.Tag;
 import contract.Uploader;
 
+import observer.subject;
+import observer.Observer;
+
+import event.Event;
+
+
+
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
+//Beobachter: Subjekt
+//State = geändert/nicht geändert
+//in Notify: alle Observer benachrichtigen und in Observer: prüfen, ob Änderung relevant für den Observer ist
 
-
-// Entscheiden, wann accessCount erhöht werden soll
-public class Manager {
+public class Manager implements subject {
 
     private final long gesamtKapazitaet = 10_000L;
     private long belegeteKapazitaet = 0L;
     private long nextAddressId = 1L;
+    private final List<Observer> observers = new ArrayList<>();
 
     ArrayList<ImplUploader> producers = new ArrayList<>();
     ArrayList<ImplAudio> audios = new ArrayList<>();
     ArrayList<ImplVideo> videos = new ArrayList<>();
     ArrayList<ImplAudioVideo> audiosVideos = new ArrayList<>();
+
+
+    //ObserverMethoden
+    @Override
+    public void addObserver(Observer observer) {
+        observers.add(observer);
+    }
+    @Override
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
+    }
+    @Override
+    public void notifyObservers() {
+        for (Observer o : observers) {
+            o.update();
+        }
+    }
+
+
+
+
+
 
 
     //CRUD - CREATE
@@ -33,6 +62,7 @@ public class Manager {
 
         ImplUploader uploader = new ImplUploader(name);
         producers.add(uploader);
+
         return true;
 
     }
@@ -45,8 +75,7 @@ public class Manager {
             return false;
         }
         audios.add(audio);
-
-
+        notifyObservers();
         return true;
     }
 
@@ -57,7 +86,7 @@ public class Manager {
             return false;
         }
         videos.add(video);
-
+        notifyObservers();
 
         return true;
     }
@@ -69,7 +98,7 @@ public class Manager {
             return false;
         }
         audiosVideos.add(audioVideo);
-
+        notifyObservers();
 
         return true;
     }
@@ -102,6 +131,7 @@ public class Manager {
         );
 
         belegeteKapazitaet += size;
+
         return audio;
     }
 
@@ -130,6 +160,7 @@ public class Manager {
         );
 
         belegeteKapazitaet += size;
+
         return video;
     }
 
@@ -153,6 +184,7 @@ public class Manager {
         );
 
         belegeteKapazitaet += size;
+
         return audioVideo;
     }
     //CRUD - READ
@@ -174,6 +206,11 @@ public class Manager {
     }
     public long getBelegeteKapazitaet(){
         return  belegeteKapazitaet;
+    }
+
+    //eventuell noch nen Test davon
+    public List<ImplUploader> getProducers(){
+        return List.copyOf(producers);
     }
 
     public Map<String, Integer> getProducersMediaCount() {
@@ -226,21 +263,24 @@ public class Manager {
     public boolean aendernAccessCount(String address) {
         if (address == null) return false;
 
-        for (ImplAudio a : audios) {
-            if (a.getAddress().equals(address)) {
-                a.incrementAccessCount();
+        for (ImplAudio audio : audios) {
+            if (audio.getAddress().equals(address)) {
+                audio.incrementAccessCount();
+                notifyObservers();
                 return true;
             }
         }
-        for (ImplVideo v : videos) {
-            if (v.getAddress().equals(address)) {
-                v.incrementAccessCount();
+        for (ImplVideo video : videos) {
+            if (video.getAddress().equals(address)) {
+                video.incrementAccessCount();
+                notifyObservers();
                 return true;
             }
         }
-        for (ImplAudioVideo av : audiosVideos) {
-            if (av.getAddress().equals(address)) {
-                av.incrementAccessCount();
+        for (ImplAudioVideo audioVideo : audiosVideos) {
+            if (audioVideo.getAddress().equals(address)) {
+                audioVideo.incrementAccessCount();
+                notifyObservers();
                 return true;
             }
         }
@@ -252,12 +292,14 @@ public class Manager {
 
 
     //CRUD - Delete
-
+    //soll dabei dann alle related Medien weg?
     public boolean deleteProducer(String name){
         if(name == null) return false;
+
         for(ImplUploader uploader : producers){
             if(uploader.getName().equals(name)){
                 producers.remove(uploader);
+                notifyObservers();
                 return true;
             }
 
@@ -266,6 +308,39 @@ public class Manager {
         return false;
     }
 
+    public boolean deleteMedia(String address){
+        if (address == null) return false;
+        for (ImplAudio audio : audios) {
+            if (audio.getAddress().equals(address)) {
+                audios.remove(audio);
+                belegeteKapazitaet -= audio.getSize();
+                notifyObservers();
+                return true;
+            }
+        }
+        for (ImplVideo video : videos) {
+            if (video.getAddress().equals(address)) {
+                videos.remove(video);
+                belegeteKapazitaet -= video.getSize();
+                notifyObservers();
+
+                return true;
+            }
+        }
+        for (ImplAudioVideo audioVideo : audiosVideos) {
+            if (audioVideo.getAddress().equals(address)) {
+                audiosVideos.remove(audioVideo);
+                belegeteKapazitaet -= audioVideo.getSize();
+                notifyObservers();
+                return true;
+            }
+        }
+
+
+        return false;
+
+    }
+    /*
     public boolean deleteAudio(String address){
         if (address == null) return false;
         for (ImplAudio audio : audios) {
@@ -308,5 +383,5 @@ public class Manager {
 
 
         return false;    }
-
+*/
 }
