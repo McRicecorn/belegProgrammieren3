@@ -1,8 +1,8 @@
-package CLI.events;
+package CLI.eventListener;
 
 import event.InsertAudioEvent;
 import domainLogic.Manager;
-import event.AudioEventListener;
+import event.Listener.AudioEventListener;
 
 public class InsertAudioListener implements AudioEventListener {
     private Manager manager;
@@ -12,7 +12,7 @@ public class InsertAudioListener implements AudioEventListener {
     }
 
     @Override
-    public void onEvent(InsertAudioEvent event) {
-        this.manager.einfuegenAudio(event.getTags(), event.getSize(), event.getUploader(), event.getCost(), event.getSamplingRate());
+    public boolean onEvent(InsertAudioEvent event) {
+       return this.manager.einfuegenAudio(event.getTags(), event.getSize(), event.getUploader(), event.getCost(), event.getSamplingRate());
     }
 }

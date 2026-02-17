@@ -12,5 +12,7 @@ public class mainCLI {
         manager.addObserver(new TagObserver(manager));
 
         MediaCLI cli = new MediaCLI(manager);
+        //in MediaCLI kann add methoden für handler und listener
+        cli.start();
     }
 }

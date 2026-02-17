@@ -23,11 +23,16 @@ package CLI;
 // :x beendet die Anwendung
 
 
-import CLI.events.InsertAudioListener;
+import CLI.eventHandler.CreateProducerEventHandler;
+import CLI.eventHandler.InsertAudioVideoEventHandler;
+import CLI.eventHandler.InsertVideoEventHandler;
+import CLI.eventListener.CreateProducerListener;
+import CLI.eventListener.InsertAudioListener;
+import CLI.eventListener.InsertAudioVideoListener;
+import CLI.eventListener.InsertVideoListener;
 import contract.Tag;
 import contract.Uploader;
 import domainLogic.*;
-import event.Event;
 
 import java.math.BigDecimal;
 import java.util.EnumSet;
@@ -35,18 +40,31 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 import CLI.eventHandler.InsertAudioEventHandler;
+import event.CreateProducerEvent;
 import event.InsertAudioEvent;
+import event.InsertAudioVideoEvent;
+import event.InsertVideoEvent;
 
 //ist event source
 //hat die event handler
 //Eventobjekt serializable, damit es gespeichert werden kann //UID
 //Klasse für Eventobjekt, eventhandler, eventlistener
+
+//Generic VContainer, für Medien?
+//Wildcards für Abrufe? lower bound und upper bound?
+//Sets für tags, produzenten, medien? -> keine Duplikate, schnelle Suche
+//thread.sleep() , simulieren dass es kompliziert ist
+//syncronized = nebenläufig?
 public class MediaCLI {
 
     private final InsertAudioEventHandler audioHandler = new InsertAudioEventHandler();
+    private final InsertVideoEventHandler videoHandler = new InsertVideoEventHandler();
+    private final InsertAudioVideoEventHandler audioVideoHandler = new InsertAudioVideoEventHandler();
+    private final CreateProducerEventHandler createProducerHandler = new CreateProducerEventHandler();
     private final Manager manager;
     private final Scanner scanner = new Scanner(System.in);
     private Mode currentMode = Mode.MENU;
+
 
     enum Mode {
         MENU, CREATE, READ, UPDATE, DELETE, PERSIST
@@ -55,6 +73,9 @@ public class MediaCLI {
     public MediaCLI(Manager manager) {
         this.manager = manager;
         this.audioHandler.addListener(new InsertAudioListener(manager));
+        this.videoHandler.addListener(new InsertVideoListener(manager));
+        this.audioVideoHandler.addListener(new InsertAudioVideoListener(manager));
+        this.createProducerHandler.addListener(new CreateProducerListener(manager));
     }
 
     public void start() {
@@ -112,7 +133,8 @@ public class MediaCLI {
     }
 
     private void insertProducer(String name) {
-        boolean success = manager.createProducer(name);
+        CreateProducerEvent event = new CreateProducerEvent(name);
+        boolean success = createProducerHandler.handleEvent(event);
         if(success){
             System.out.println("Produzent erstellt.");
         }
@@ -140,28 +162,41 @@ public class MediaCLI {
             switch (mediaType.toLowerCase()) {
                 case "audio" -> {
                     int samplingRate = tokens.length > 5 ? Integer.parseInt(tokens[5]) : 44100;
-                    /*
-                    boolean ok = manager.einfuegenAudio(tags, size, uploader, cost, samplingRate);
-                    printResult(ok);
 
-                     */
                     InsertAudioEvent event = new InsertAudioEvent(tags, size, uploader, cost, samplingRate);
-                    audioHandler.handleEvent(event);
+                    boolean success = audioHandler.handleEvent(event);
+                    if(success){
+                        System.out.println("Audio erfolgreich eingefügt.");
+                    }
+                    else {
+                        System.out.println("Audio konnte nicht eingefügt werden.");
+                    }
 
-                    System.out.println("Audio-Event gefeuert.");
                 }
 
                 case "video" -> {
                     int resolution = tokens.length > 5 ? Integer.parseInt(tokens[5]) : 720;
-                    boolean ok = manager.einfuegenVideo(tags, size, uploader, cost, resolution);
-                    printResult(ok);
+                    InsertVideoEvent event = new InsertVideoEvent(tags, size, uploader, cost, resolution);
+                    boolean success = videoHandler.handleEvent(event);
+                    if (success){
+                        System.out.println("Video erfolgreich eingefügt.");
+                    }
+                    else {
+                        System.out.println("Video konnte nicht eingefügt werden.");
+                    }
                 }
 
                 case "audiovideo" -> {
                     int samplingRate = tokens.length > 5 ? Integer.parseInt(tokens[5]) : 44100;
                     int resolution = tokens.length > 6 ? Integer.parseInt(tokens[6]) : 720;
-                    boolean ok = manager.einfuegenAudioVideo(tags, size, uploader, cost, samplingRate, resolution);
-                    printResult(ok);
+                    InsertAudioVideoEvent event = new InsertAudioVideoEvent(tags, size, uploader, cost, samplingRate, resolution);
+                    boolean success = audioVideoHandler.handleEvent(event);
+                    if (success){
+                        System.out.println("AudioVideo erfolgreich eingefügt.");
+                    }
+                    else {
+                        System.out.println("AudioVideo konnte nicht eingefügt werden.");
+                    }
                 }
 
                 default -> System.out.println("Unbekannter Medientyp.");

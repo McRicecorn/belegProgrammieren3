@@ -6,9 +6,6 @@ import contract.Uploader;
 import observer.subject;
 import observer.Observer;
 
-import event.Event;
-
-
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -86,6 +83,7 @@ public class Manager implements subject {
             return false;
         }
         videos.add(video);
+
         notifyObservers();
 
         return true;

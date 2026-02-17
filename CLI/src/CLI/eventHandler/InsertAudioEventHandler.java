@@ -2,7 +2,7 @@ package CLI.eventHandler;
 
 
 import event.InsertAudioEvent;
-import CLI.events.InsertAudioListener;
+import CLI.eventListener.InsertAudioListener;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -15,9 +15,13 @@ public class InsertAudioEventHandler {
     public void removeListener(InsertAudioListener listener){
         listenerList.remove(listener);
     }
-    public void handleEvent(InsertAudioEvent event){
+    public boolean handleEvent(InsertAudioEvent event){
+        boolean result = false;
+
         for (InsertAudioListener listener : listenerList) {
-            listener.onEvent(event);
+
+            result &= listener.onEvent(event);
         }
+        return result;
     }
 }

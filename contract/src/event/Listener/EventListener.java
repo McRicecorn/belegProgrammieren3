@@ -1,4 +1,4 @@
-package event;
+package event.Listener;
 
 public interface EventListener {
 
